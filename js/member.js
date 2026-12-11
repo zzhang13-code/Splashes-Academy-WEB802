@@ -77,8 +77,9 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (error) { show('registrationMessage', 'Events are unavailable. Please try again later.'); }
     byId('registrationForm').addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (!event.currentTarget.checkValidity()) {
-        event.currentTarget.classList.add('was-validated');
+      const form = event.currentTarget;
+      if (!form.checkValidity()) {
+        form.classList.add('was-validated');
         return;
       }
       const interest = document.querySelector('input[name="interest"]:checked')?.nextElementSibling?.textContent.trim();
@@ -91,8 +92,8 @@ document.addEventListener('DOMContentLoaded', () => {
         await api('/api/registrations', { method: 'POST', body: JSON.stringify(data) });
         byId('registrationSuccess').classList.remove('d-none');
         show('registrationMessage', 'Your request has been received.', true);
-        event.currentTarget.reset();
-        event.currentTarget.classList.remove('was-validated');
+        form.reset();
+        form.classList.remove('was-validated');
       } catch (error) { show('registrationMessage', error.message); }
     });
   }
