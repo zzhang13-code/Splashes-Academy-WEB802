@@ -62,8 +62,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function loadRegistration() {
     const eventSelect = byId('eventId');
+    let isMember = false;
     try {
       const [{ user }, { events }] = await Promise.all([api('/api/me'), api('/api/events')]);
+      isMember = Boolean(user);
       if (user) show('registrationMessage', 'You are logged in. Your request will be saved to your account.', true);
       events.forEach((event) => {
         const option = document.createElement('option');
@@ -90,6 +92,7 @@ document.addEventListener('DOMContentLoaded', () => {
       };
       try {
         await api('/api/registrations', { method: 'POST', body: JSON.stringify(data) });
+        if (!isMember) byId('registrationSuccess').textContent = 'Your guest request was saved. Guest requests do not appear in My account.';
         byId('registrationSuccess').classList.remove('d-none');
         show('registrationMessage', 'Your request has been received.', true);
         form.reset();
