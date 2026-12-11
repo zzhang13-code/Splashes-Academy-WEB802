@@ -1053,7 +1053,10 @@ a:focus-visible, button:focus-visible {
 
 .hero-home {
   min-height: 540px;
-  background: linear-gradient(90deg, #f6f8f6 0%, #f6f8f6 32%, rgba(246, 248, 246, 0.94) 44%, rgba(246, 248, 246, 0.08) 68%), url("../images/photography/32928609.jpg") center 47%/cover no-repeat;
+  background-image: linear-gradient(90deg, #f6f8f6 0%, #f6f8f6 43%, rgba(246, 248, 246, 0) 55%), url("../images/photography/32928609.jpg");
+  background-position: left top, right center;
+  background-size: 100% 100%, auto 90%;
+  background-repeat: no-repeat;
 }
 
 .hero-home::after, .page-hero::after, .wave-top {
@@ -1330,7 +1333,7 @@ a:focus-visible, button:focus-visible {
 
 @media (max-width: 991.98px) {
   .hero-home {
-    background: linear-gradient(90deg, rgba(246, 248, 246, 0.96), rgba(246, 248, 246, 0.8)), url("../images/photography/32928609.jpg") center/cover no-repeat;
+    background: linear-gradient(90deg, rgba(246, 248, 246, 0.93), rgba(246, 248, 246, 0.55)), url("../images/hero-swimmers.jpg") center/cover no-repeat;
   }
   .navbar-collapse {
     padding: 0.8rem 0 1rem;
@@ -1338,7 +1341,10 @@ a:focus-visible, button:focus-visible {
 }
 @media (max-width: 575.98px) {
   .hero-home, .hero-home .min-vh-70 {
-    min-height: 500px;
+    min-height: 520px;
+  }
+  .hero-home {
+    background: linear-gradient(90deg, rgba(246, 248, 246, 0.93), rgba(246, 248, 246, 0.6)), url("../images/hero-swimmers.jpg") center/cover no-repeat;
   }
   .hero-copy {
     text-align: left;

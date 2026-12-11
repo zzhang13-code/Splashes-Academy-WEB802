@@ -6,9 +6,22 @@ This is the **WEB802 copy** of our WEB801 Splashes Academy website. It adds a sm
 
 1. Install Node.js 20 or newer and start a local MongoDB server.
 2. Run `npm install`.
-3. Copy `.env.example` to `.env`. Set `MONGO_URI` and replace `SESSION_SECRET` with a private random string of at least 32 characters. Keep `.env` out of Git.
-4. Run `npm run build:css`, then `npm start`.
-5. Open `http://localhost:3000`.
+3. Create `.env` file under project folder
+3. Copy `.env.example` to `.env`. Set `MONGO_URI` and replace `SESSION_SECRET` with a private random string of at least 32 characters. website to generate 32 char random string -> https://randomkeygen.com/random-string and Keep `.env` out of Git.
+4. Run `npm run build:css`, then `npm start` from this project directory.
+5. Open `https://splashes-swimming.localhost:3000/register.html`. The `.localhost` hostname resolves to this computer only; it is not publicly accessible.
+
+### Local HTTPS certificate warning
+
+The included certificate is self-signed, meaning it was created for this local development app and was not issued by a certificate authority trusted by your browser. The browser may show `ERR_CERT_AUTHORITY_INVALID` and say the connection is not private. This is expected for this local setup: the warning is about the certificate not being trusted, not about the app being a public website.
+
+If you started this app yourself and the address bar shows exactly `https://splashes-swimming.localhost:3000`, choose **Proceed anyway** to open it. Only do this for your own local app; do not bypass certificate warnings on unfamiliar websites. To avoid the warning instead, use `http://localhost:3000/register.html` for local development or install and trust a local development certificate authority.
+
+### Hostname and port
+
+The `:3000` part is the port the local Node.js server listens on. It is not part of the hostname and can be changed by setting `PORT` in `.env`; if changed, use that port in the URL. The `.localhost` name is reserved for loopback use and works without buying a domain or configuring DNS.
+
+`https://splashes-swimming.com` is a different kind of address: it requires owning or registering that public domain, configuring DNS to point to a publicly reachable server, and deploying the app there. A local alias cannot make a public `.com` domain resolve, and this project does not need a public domain for local development.
 
 To make an administrator, set `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `ADMIN_NAME` in `.env`, then run `npm run create-admin`. Remove the admin password from `.env` after the command succeeds. Run `npm run seed` to add fictional sample swim tips and events. The seed is safe to run more than once.
 

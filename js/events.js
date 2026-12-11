@@ -7,7 +7,7 @@ $(function () {
     const search = String($('#eventSearch').val() || '').toLowerCase();
     const level = $('#eventLevel').val();
     const matches = events.filter((event) => {
-      const text = `${event.title} ${event.location}`.toLowerCase();
+      const text = `${event.eventName || event.title || ''} ${event.eventCode || ''} ${event.location || ''}`.toLowerCase();
       return text.includes(search) && (level === 'all' || event.level === level);
     });
     grid.empty();
@@ -17,10 +17,11 @@ $(function () {
     }
     matches.forEach((event) => {
       const card = $('<article class="event-card p-4">');
-      card.append($('<span class="pill">').text(event.level));
-      card.append($('<h3>').text(event.title));
-      card.append($('<p>').text(new Date(event.date).toLocaleDateString() + ' · ' + event.location));
-      card.append($('<p>').text(event.description));
+      if (event.level) card.append($('<span class="pill">').text(event.level));
+      card.append($('<h3>').text(event.eventName || event.title || event.eventCode || 'Event'));
+      if (event.eventCode) card.append($('<p>').text(`Event code: ${event.eventCode}`));
+      if (event.date || event.location) card.append($('<p>').text([event.date ? new Date(event.date).toLocaleDateString() : '', event.location || ''].filter(Boolean).join(' · ')));
+      if (event.description) card.append($('<p>').text(event.description));
       card.append($('<a class="btn btn-aqua">').attr('href', `register.html?event=${encodeURIComponent(event._id)}`).text('Request a place'));
       grid.append($('<div class="col-md-6 col-lg-4 mb-4">').append(card));
     });

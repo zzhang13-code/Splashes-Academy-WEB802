@@ -4,7 +4,7 @@ const session = require('express-session');
 const { MongoStore } = require('connect-mongo');
 const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
-const { User, Post, Event, Registration } = require('./models');
+const { User, Post, Event, Registration, ProgramRequest } = require('./models');
 const { validateSignup, validatePost, validateEvent, validateRegistration } = require('./validation');
 
 const root = path.resolve(__dirname, '..');
@@ -17,6 +17,7 @@ function createApp({ mongoUrl = process.env.MONGO_URI, sessionSecret = process.e
   if (!sessionStore && !mongoUrl) throw new Error('MONGO_URI is required.');
   const app = express();
   const production = process.env.NODE_ENV === 'production';
+  const secureCookies = production || process.env.HTTPS === 'true';
   if (production) app.set('trust proxy', 1);
   app.disable('x-powered-by');
   app.use((req, res, next) => {
@@ -32,7 +33,7 @@ function createApp({ mongoUrl = process.env.MONGO_URI, sessionSecret = process.e
     store: sessionStore || MongoStore.create({ mongoUrl }),
     resave: false,
     saveUninitialized: false,
-    cookie: { httpOnly: true, sameSite: 'lax', secure: production, maxAge: 1000 * 60 * 60 * 24 }
+    cookie: { httpOnly: true, sameSite: 'lax', secure: secureCookies, maxAge: 1000 * 60 * 60 * 24 }
   }));
   // All state-changing browser requests must come from this site's origin.
   app.use('/api', (req, res, next) => {
@@ -113,7 +114,7 @@ function createApp({ mongoUrl = process.env.MONGO_URI, sessionSecret = process.e
   });
 
   app.get('/api/events', async (req, res) => {
-    const events = await Event.find().sort({ date: 1 }).lean();
+    const events = await Event.find().sort({ eventCode: 1, date: 1, eventName: 1 }).lean();
     res.json({ events });
   });
   app.post('/api/events', requireMember, requireAdmin, async (req, res) => {
@@ -140,16 +141,23 @@ function createApp({ mongoUrl = process.env.MONGO_URI, sessionSecret = process.e
 
   app.get('/api/registrations/mine', requireMember, async (req, res) => {
     const registrations = await Registration.find({ user: req.user._id }).populate('event', 'title date location').sort({ createdAt: -1 }).lean();
-    res.json({ registrations });
+    const programRequests = await ProgramRequest.find({ user: req.user._id }).sort({ createdAt: -1 }).lean();
+    res.json({ registrations, programRequests });
   });
-  app.post('/api/registrations', requireMember, async (req, res) => {
+  app.post('/api/registrations', async (req, res) => {
     const { errors, data } = validateRegistration(req.body);
     if (errors.length) return failure(res, errors);
+    const user = req.session.userId ? await User.findById(req.session.userId) : null;
     const event = await Event.findById(data.eventId);
     if (!event) return failure(res, ['Choose an available event.'], 404);
+    const eventName = event.eventName || event.title || event.eventCode;
+    if (!user) {
+      const request = await ProgramRequest.create({ ...data, event: event._id, eventName });
+      return res.status(201).json({ request });
+    }
     const count = await Registration.countDocuments({ event: event._id });
     if (count >= event.capacity) return failure(res, ['This event is full.'], 409);
-    const registration = await Registration.create({ ...data, event: event._id, user: req.user._id });
+    const registration = await Registration.create({ ...data, event: event._id, user: user._id });
     res.status(201).json({ registration });
   });
 

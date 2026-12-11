@@ -64,11 +64,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const eventSelect = byId('eventId');
     try {
       const [{ user }, { events }] = await Promise.all([api('/api/me'), api('/api/events')]);
-      if (!user) show('registrationMessage', 'Please log in before submitting a request.');
+      if (user) show('registrationMessage', 'You are logged in. Your request will be saved to your account.', true);
       events.forEach((event) => {
         const option = document.createElement('option');
         option.value = event._id;
-        option.textContent = `${event.title} — ${new Date(event.date).toLocaleDateString()}`;
+        const eventName = event.eventName || event.title || event.eventCode || 'Event';
+        option.textContent = event.eventCode ? `${eventName} (${event.eventCode})` : eventName;
         eventSelect.append(option);
       });
       const requested = new URLSearchParams(location.search).get('event');
@@ -89,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
       try {
         await api('/api/registrations', { method: 'POST', body: JSON.stringify(data) });
         byId('registrationSuccess').classList.remove('d-none');
-        show('registrationMessage', 'Registration saved.', true);
+        show('registrationMessage', 'Your request has been received.', true);
         event.currentTarget.reset();
         event.currentTarget.classList.remove('was-validated');
       } catch (error) { show('registrationMessage', error.message); }
@@ -112,12 +113,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function renderRegistrations() {
     const list = byId('myRegistrations');
-    const { registrations } = await api('/api/registrations/mine');
+    const { registrations, programRequests = [] } = await api('/api/registrations/mine');
     list.replaceChildren();
-    if (!registrations.length) return list.append(textNode('p', 'You have no event requests yet.'));
+    if (!registrations.length && !programRequests.length) return list.append(textNode('p', 'You have no event requests yet.'));
     registrations.forEach((item) => {
       const eventName = item.event?.title || 'Event removed';
       list.append(textNode('p', `${eventName} — ${item.firstName} ${item.lastName} (${item.level})`));
+    });
+    programRequests.forEach((item) => {
+      list.append(textNode('p', `${item.eventName} — ${item.firstName} ${item.lastName} (${item.level})`));
     });
   }
 
